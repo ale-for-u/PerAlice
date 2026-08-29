@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Per Alice</title>
+
+    <style>
+        /* === RESET E BASE === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background-color: #f8e8e8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* === SFONDO GLITTER ARGENTATI === */
+        #glitter-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* === CONTENITORE PRINCIPALE === */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 245, 245, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 30px 24px 40px;
+            box-shadow: 0 20px 60px rgba(200, 120, 120, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        /* === NAVIGAZIONE === */
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid rgba(200, 150, 150, 0.2);
+            padding-bottom: 16px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #a07070;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            letter-spacing: 0.3px;
+            background: rgba(255, 220, 220, 0.2);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 180, 180, 0.3);
+            color: #7a4a4a;
+        }
+
+        .nav-btn.active {
+            background: #f0c8c8;
+            color: #5a3030;
+            box-shadow: 0 2px 10px rgba(200, 120, 120, 0.15);
+        }
+
+        /* === PAGINE === */
+        .page {
+            display: none;
+            animation: fadePage 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadePage {
+            0% { opacity: 0.4; transform: translateY(6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === TITOLI E TESTI === */
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 300;
+            color: #4a2e2e;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+
+        h1 strong {
+            font-weight: 600;
+            color: #b05a5a;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #5a3a3a;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .sottotitolo {
+            color: #7a5a5a;
+            font-size: 0.95rem;
+            font-weight: 300;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .frase-piccola {
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: #a08080;
+            font-style: italic;
+            letter-spacing: 0.2px;
+            border-top: 1px solid rgba(200, 150, 150, 0.2);
+            padding-top: 16px;
+        }
+
+        /* === PULSANTI === */
+        .btn-primary {
+            background: #f0c8c8;
+            border: none;
+            padding: 14px 34px;
+            border-radius: 60px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #4a2e2e;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px rgba(200, 120, 120, 0.15);
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #eab4b4;
+            transform: scale(1.02);
+            box-shadow: 0 6px 24px rgba(200, 120, 120, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: rgba(240, 200, 200, 0.3);
+            border: 1px solid rgba(200, 150, 150, 0.25);
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #5a3a3a;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(240, 200, 200, 0.5);
+        }
+
+        /* === PAGINA HOME === */
+        .home-greeting {
+            text-align: center;
+            padding: 10px 0 6px;
+        }
+
+        .home-greeting h1 {
+            font-size: 2.6rem;
+        }
+
+        .home-greeting .sottotitolo {
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        /* === RESPIRO (4-7-8) === */
+        .respiro-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .circle-respiro {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: #f0d0d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 40px rgba(200, 120, 120, 0.1);
+            margin: 6px 0 10px;
+            font-size: 1.1rem;
+            color: #5a3a3a;
+            font-weight: 400;
+            text-align: center;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .circle-respiro.ingrandito {
+            transform: scale(1.25);
+            background: #eac0c0;
+            box-shadow: 0 0 60px rgba(200, 120, 120, 0.25);
+        }
+
+        .timer-respiro {
+            font-size: 2.2rem;
+            font-weight: 300;
+            color: #5a3a3a;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .fase-respiro {
+            font-size: 1.1rem;
+            color: #7a4a4a;
+            font-weight: 400;
+            min-height: 2.2rem;
+        }
+
+        .btn-respiro {
+            width: 100%;
+            max-width: 220px;
+        }
+
+        /* === GROUNDING 5-4-3-2-1 === */
+        .grounding-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .grounding-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 245, 245, 0.4);
+            padding: 6px 14px 6px 10px;
+            border-radius: 30px;
+            border: 1px solid rgba(200, 150, 150, 0.15);
+        }
+
+        .grounding-row .numero {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #b05a5a;
+            min-width: 28px;
+        }
+
+        .grounding-row input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 6px;
+            font-size: 0.95rem;
+            color: #3a2a2a;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .grounding-row input::placeholder {
+            color: #b09090;
+            font-weight: 300;
+            font-size: 0.85rem;
+        }
+
+        .grounding-row input:focus {
+            border-bottom: 1px solid #d0a0a0;
+        }
+
+        .btn-grounding-save {
+            margin-top: 16px;
+        }
+
+        /* === STORICO GROUNDING === */
+        #groundingSalvati {
+            margin-top: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .grounding-entry {
+            background: rgba(255, 245, 245, 0.5);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(200, 150, 150, 0.1);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .grounding-entry .entry-content {
+            flex: 1;
+        }
+
+        .grounding-entry .entry-date {
+            font-size: 0.7rem;
+            color: #a08080;
+            margin-bottom: 4px;
+        }
+
+        .grounding-entry .entry-line {
+            display: flex;
+            gap: 6px;
+            padding: 2px 0;
+            color: #4a3a3a;
+        }
+
+        .grounding-entry .entry-line .num {
+            font-weight: 600;
+            color: #b05a5a;
+            min-width: 20px;
+        }
+
+        .grounding-entry .entry-line .val {
+            color: #3a2a2a;
+            word-break: break-word;
+        }
+
+        .grounding-entry .cancella-grounding {
+            background: none;
+            border: none;
+            color: #c08080;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px 4px 0 4px;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .grounding-entry .cancella-grounding:hover {
+            color: #a05050;
+        }
+
+        /* === BORSETTA EMOZIONI === */
+        .emozioni-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .umore-selector {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            font-size: 2.2rem;
+            margin: 6px 0 4px;
+        }
+
+        .umore-selector span {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            opacity: 0.4;
+            filter: grayscale(0.6);
+            transform: scale(0.9);
+            display: inline-block;
+        }
+
+        .umore-selector span:hover {
+            transform: scale(1.1);
+        }
+
+        .umore-selector span.selezionato {
+            opacity: 1;
+            filter: grayscale(0);
+            transform: scale(1.15);
+            color: #4a7db5;
+            text-shadow: 0 0 20px rgba(74, 125, 181, 0.3);
+        }
+
+        .emozioni-box textarea {
+            width: 100%;
+            border: 1px solid rgba(200, 150, 150, 0.2);
+            border-radius: 20px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: rgba(255, 245, 245, 0.5);
+            resize: vertical;
+            min-height: 70px;
+            color: #3a2a2a;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .emozioni-box textarea:focus {
+            border-color: #d0a0a0;
+        }
+
+        .emozioni-box textarea::placeholder {
+            color: #b09090;
+            font-weight: 300;
+        }
+
+        .lista-pensieri {
+            margin-top: 12px;
+            border-top: 1px solid rgba(200, 150, 150, 0.15);
+            padding-top: 12px;
+        }
+
+        .lista-pensieri h4 {
+            font-weight: 400;
+            color: #7a5a5a;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .pensiero-item {
+            background: rgba(255, 245, 245, 0.4);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #4a3a3a;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(200, 150, 150, 0.08);
+        }
+
+        .pensiero-item .cancella-pensiero {
+            background: none;
+            border: none;
+            color: #c08080;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 4px;
+        }
+
+        /* === PERCORSO (STATISTICHE) === */
+        .percorso-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: rgba(255, 245, 245, 0.4);
+            padding: 16px 20px;
+            border-radius: 24px;
+            border: 1px solid rgba(200, 150, 150, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: #7a5a5a;
+        }
+
+        .stat-card .value {
+            font-size: 1.6rem;
+            font-weight: 300;
+            color: #4a2e2e;
+        }
+
+        .stat-card .value small {
+            font-size: 0.8rem;
+            font-weight: 300;
+            color: #a08080;
+        }
+
+        .calendario-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .calendario-nav button {
+            background: rgba(240, 200, 200, 0.3);
+            border: 1px solid rgba(200, 150, 150, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #5a3a3a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendario-nav button:hover {
+            background: rgba(240, 200, 200, 0.5);
+        }
+
+        .calendario-nav .mese-label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #4a2e2e;
+        }
+
+        .calendario-semplice {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendario-semplice .giorno-settimana {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #a08080;
+            text-align: center;
+            padding: 4px 0;
+        }
+
+        .calendario-semplice .giorno {
+            aspect-ratio: 1/1;
+            border-radius: 30px;
+            background: rgba(240, 220, 220, 0.2);
+            border: 1px solid rgba(200, 150, 150, 0.05);
+            font-size: 0.7rem;
+            color: #7a5a5a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+            font-weight: 300;
+        }
+
+        .calendario-semplice .giorno.altro-mese {
+            opacity: 0.3;
+        }
+
+        .calendario-semplice .giorno.oggi {
+            border: 2px solid #b05a5a;
+            font-weight: 600;
+        }
+
+        .calendario-semplice .giorno.verde {
+            background: #d4e8d4;
+            border-color: #a0c0a0;
+        }
+
+        .calendario-semplice .giorno.giallo {
+            background: #f0e0b0;
+            border-color: #d0b080;
+        }
+
+        .calendario-semplice .giorno.rosso {
+            background: #f0c8c0;
+            border-color: #d0a090;
+        }
+
+        .calendario-semplice .giorno:hover {
+            transform: scale(1.08);
+            box-shadow: 0 2px 12px rgba(200, 120, 120, 0.15);
+        }
+
+        .legenda-calendario {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            font-size: 0.7rem;
+            color: #7a5a5a;
+            margin-top: 10px;
+        }
+
+        .legenda-calendario span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legenda-calendario .pallino {
+            width: 12px;
+            height: 12px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .legenda-calendario .pallino.verde { background: #d4e8d4; }
+        .legenda-calendario .pallino.giallo { background: #f0e0b0; }
+        .legenda-calendario .pallino.rosso { background: #f0c8c0; }
+
+        /* === UTILITY === */
+        .text-center { text-align: center; }
+        .mt-8 { margin-top: 8px; }
+        .mt-16 { margin-top: 16px; }
+        .mt-24 { margin-top: 24px; }
+        .w-full { width: 100%; }
+        .gap-8 { gap: 8px; }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 20px 16px 30px;
+                border-radius: 28px;
+            }
+
+            h1 { font-size: 1.7rem; }
+            .home-greeting h1 { font-size: 2.1rem; }
+            .circle-respiro { width: 140px; height: 140px; font-size: 0.95rem; }
+            .timer-respiro { font-size: 1.7rem; }
+            .nav-btn { font-size: 0.7rem; padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS GLITTER -->
+    <canvas id="glitter-canvas"></canvas>
+
+    <!-- APP -->
+    <div class="app-container" id="app">
+
+        <!-- NAVIGAZIONE -->
+        <nav class="nav-bar" id="navBar">
+            <button class="nav-btn active" data-page="home">🏠 Home</button>
+            <button class="nav-btn" data-page="respiro">🌬️ Respiro</button>
+            <button class="nav-btn" data-page="grounding">👀 Grounding</button>
+            <button class="nav-btn" data-page="emozioni">🧠 Emozioni</button>
+            <button class="nav-btn" data-page="percorso">📈 Percorso</button>
+        </nav>
+
+        <!-- ==================== HOME ==================== -->
+        <section class="page active" id="page-home">
+            <div class="home-greeting">
+                <h1>Ciao <strong>Stupenda</strong></h1>
+                <p class="sottotitolo">Benvenuta.<br />Qui sei al sicuro.</p>
+                <button class="btn-primary" id="btnEntra">Entra nel tuo spazio →</button>
+                <p class="frase-piccola">Ti voglio bene</p>
+            </div>
+        </section>
+
+        <!-- ==================== RESPIRO ==================== -->
+        <section class="page" id="page-respiro">
+            <h2>🌬️ Il tuo respiro</h2>
+            <p class="sottotitolo" style="font-size:0.9rem;">Tecnica 4-7-8: inspira, trattieni, espira.</p>
+            <div class="respiro-box">
+                <div class="circle-respiro" id="circleRespiro">Pronta?</div>
+                <div class="timer-respiro" id="timerRespiro">--</div>
+                <div class="fase-respiro" id="faseRespiro">Premi "Avvia" per iniziare</div>
+                <button class="btn-primary btn-respiro" id="btnRespiro">▶ Avvia ciclo</button>
+                <div style="display:flex; gap:10px; width:100%;">
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GROUNDING ==================== -->
+        <section class="page" id="page-grounding">
+            <h2>👀 Cosa vedi ora?</h2>
+            <p class="sottotitolo" style="font-size:0.9rem;">Tecnica 5-4-3-2-1 per ancorarti al presente.</p>
+            <div class="grounding-grid" id="groundingGrid">
+                <div class="grounding-row"><span class="numero">5</span><input type="text" placeholder="5 cose che vedi..." data-sense="vedo" /></div>
+                <div class="grounding-row"><span class="numero">4</span><input type="text" placeholder="4 cose che tocchi..." data-sense="tocco" /></div>
+                <div class="grounding-row"><span class="numero">3</span><input type="text" placeholder="3 cose che senti..." data-sense="sento" /></div>
+                <div class="grounding-row"><span class="numero">2</span><input type="text" placeholder="2 cose che odori..." data-sense="odoro" /></div>
+                <div class="grounding-row"><span class="numero">1</span><input type="text" placeholder="1 cosa che provi..." data-sense="provo" /></div>
+            </div>
+            <button class="btn-primary btn-grounding-save" id="btnGroundingSave">💾 Salva il momento</button>
+            <div id="groundingSalvati"></div>
+        </section>
+
+        <!-- ==================== EMOZIONI ==================== -->
+        <section class="page" id="page-emozioni">
+            <h2>🧠 La borsetta delle emozioni</h2>
+            <p class="sottotitolo" style="font-size:0.9rem;">Scegli il tuo umore e scrivi cosa senti.</p>
+            <div class="emozioni-box">
+                <div class="umore-selector" id="umoreSelector">
+                    <span data-umore="triste">😔</span>
+                    <span data-umore="neutro">😐</span>
+                    <span data-umore="felice">😊</span>
+                    <span data-umore="ansiosa">😰</span>
+                    <span data-umore="calma">😌</span>
+                </div>
+                <textarea id="pensieroInput" placeholder="Scrivi cosa sta succedendo... (max 100 caratteri)" maxlength="100"></textarea>
+                <button class="btn-primary" id="btnSalvaPensiero">💭 Scarica la tensione</button>
+                <div class="lista-pensieri" id="listaPensieri">
+                    <h4>📋 I tuoi pensieri passati</h4>
+                    <div id="pensieriContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PERCORSO ==================== -->
+        <section class="page" id="page-percorso">
+            <h2>📈 Il tuo percorso</h2>
+            <div class="percorso-box">
+                <div class="stat-card">
+                    <span class="label">🎯 Giorni senza attacchi</span>
+                    <span class="value" id="giorniSenzaAttacchi">0 <small>giorni</small></span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">💪 Attacchi superati</span>
+                    <span class="value" id="attacchiSuperati">0</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-secondary" style="flex:1;" id="btnSegnaAttacco">⚠️ Segna attacco</button>
+                    <button class="btn-secondary" style="flex:1;" id="btnResettaAttacchi">↺ Resetta</button>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div class="calendario-nav">
+                        <button id="calPrev">← Mese</button>
+                        <span class="mese-label" id="meseLabel">Gennaio 2025</span>
+                        <button id="calNext">Mese →</button>
+                    </div>
+                    <div class="calendario-semplice" id="calendarioContainer">
+                        <div class="giorno-settimana">L</div>
+                        <div class="giorno-settimana">M</div>
+                        <div class="giorno-settimana">M</div>
+                        <div class="giorno-settimana">G</div>
+                        <div class="giorno-settimana">V</div>
+                        <div class="giorno-settimana">S</div>
+                        <div class="giorno-settimana">D</div>
+                    </div>
+                    <div class="legenda-calendario">
+                        <span><span class="pallino verde"></span> Bene</span>
+                        <span><span class="pallino giallo"></span> Così così</span>
+                        <span><span class="pallino rosso"></span> Male</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. GLITTER ARGENTATI (canvas)
+        // ============================================================
+        (function glitter() {
+            const canvas = document.getElementById('glitter-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            const particles = [];
+            const NUM = 80;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            for (let i = 0; i < NUM; i++) {
+                particles.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.5 + 1,
+                    alpha: Math.random() * 0.5 + 0.2,
+                    speed: Math.random() * 0.008 + 0.004,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            function drawGlitter(time) {
+                ctx.clearRect(0, 0, w, h);
+                for (const p of particles) {
+                    const flicker = 0.5 + 0.5 * Math.sin(time * p.speed + p.phase);
+                    const a = p.alpha * (0.5 + 0.5 * flicker);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(200, 200, 210, ${a})`;
+                    ctx.fill();
+                    if (flicker > 0.7) {
+                        ctx.shadowColor = 'rgba(220, 220, 240, 0.2)';
+                        ctx.shadowBlur = 10;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+                requestAnimationFrame(drawGlitter);
+            }
+            drawGlitter(0);
+        })();
+
+        // ============================================================
+        // 2. NAVIGAZIONE PAGINE
+        // ============================================================
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const pages = {
+            home: document.getElementById('page-home'),
+            respiro: document.getElementById('page-respiro'),
+            grounding: document.getElementById('page-grounding'),
+            emozioni: document.getElementById('page-emozioni'),
+            percorso: document.getElementById('page-percorso')
+        };
+
+        function showPage(pageId) {
+            Object.keys(pages).forEach(key => {
+                pages[key].classList.toggle('active', key === pageId);
+            });
+            navBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.page === pageId);
+            });
+            if (respiroInterval) {
+                clearInterval(respiroInterval);
+                respiroInterval = null;
+                document.getElementById('btnRespiro').textContent = '▶ Avvia ciclo';
+            }
+        }
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => showPage(btn.dataset.page));
+        });
+
+        document.getElementById('btnEntra').addEventListener('click', () => showPage('respiro'));
+
+        // ============================================================
+        // 3. RESPIRO 4-7-8
+        // ============================================================
+        let respiroInterval = null;
+        let respiroFase = 0;
+        let respiroRunning = false;
+        const circle = document.getElementById('circleRespiro');
+        const timerEl = document.getElementById('timerRespiro');
+        const faseEl = document.getElementById('faseRespiro');
+        const btnRespiro = document.getElementById('btnRespiro');
+
+        function avviaRespiro() {
+            if (respiroInterval) return;
+            respiroRunning = true;
+            respiroFase = 0;
+            btnRespiro.textContent = '⏹️ Stop';
+            eseguiFaseRespiro();
+        }
+
+        function eseguiFaseRespiro() {
+            if (!respiroRunning) return;
+            const fasi = [
+                { durata: 4, label: 'Inspira... 4 secondi', azione: 'ingrandito' },
+                { durata: 7, label: 'Trattieni... 7 secondi', azione: 'fermo' },
+                { durata: 8, label: 'Espira... 8 secondi', azione: 'normale' }
+            ];
+            const fase = fasi[respiroFase];
+            let count = fase.durata;
+            timerEl.textContent = count;
+            faseEl.textContent = fase.label;
+
+            if (fase.azione === 'ingrandito') {
+                circle.classList.add('ingrandito');
+                circle.textContent = '🌬️ Inspira';
+            } else if (fase.azione === 'normale') {
+                circle.classList.remove('ingrandito');
+                circle.textContent = '😮‍💨 Espira';
+            } else {
+                circle.textContent = '⏸️ Trattieni';
+            }
+
+            respiroInterval = setInterval(() => {
+                count--;
+                timerEl.textContent = count >= 0 ? count : 0;
+                if (count <= 0) {
+                    clearInterval(respiroInterval);
+                    respiroInterval = null;
+                    respiroFase = (respiroFase + 1) % 3;
+                    if (respiroRunning) {
+                        eseguiFaseRespiro();
+                    } else {
+                        timerEl.textContent = '--';
+                        faseEl.textContent = 'Fermato';
+                        btnRespiro.textContent = '▶ Avvia ciclo';
+                        circle.classList.remove('ingrandito');
+                        circle.textContent = 'Pronta?';
+                    }
+                }
+            }, 1000);
+        }
+
+        btnRespiro.addEventListener('click', () => {
+            if (respiroInterval) {
+                clearInterval(respiroInterval);
+                respiroInterval = null;
+                respiroRunning = false;
+                timerEl.textContent = '--';
+                faseEl.textContent = 'Fermato';
+                btnRespiro.textContent = '▶ Avvia ciclo';
+                circle.classList.remove('ingrandito');
+                circle.textContent = 'Pronta?';
+            } else {
+                avviaRespiro();
+            }
+        });
+
+        // ============================================================
+        // 4. GROUNDING 5-4-3-2-1 con storico visibile e cancellazione
+        // ============================================================
+        const groundingInputs = document.querySelectorAll('#groundingGrid input');
+        const btnGroundingSave = document.getElementById('btnGroundingSave');
+        const groundingSalvati = document.getElementById('groundingSalvati');
+
+        function caricaGrounding() {
+            const saved = JSON.parse(localStorage.getItem('grounding_salvati') || '[]');
+            groundingSalvati.innerHTML = '';
+            if (saved.length === 0) {
+                groundingSalvati.innerHTML = '<div style="color:#b09090; font-size:0.85rem; text-align:center; padding:10px;">Nessun momento salvato ancora.</div>';
+                return;
+            }
+            // Mostra tutti i salvataggi, dal più recente al più vecchio
+            saved.slice().reverse().forEach((entry, idx) => {
+                const div = document.createElement('div');
+                div.className = 'grounding-entry';
+                const date = new Date(entry.data || Date.now());
+                const dateStr = date.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                let html = `<div class="entry-content">
+                    <div class="entry-date">📌 #${saved.length - idx} · ${dateStr}</div>`;
+                const senseMap = {
+                    vedo: '5:',
+                    tocco: '4:',
+                    sento: '3:',
+                    odoro: '2:',
+                    provo: '1:'
+                };
+                for (const [key, label] of Object.entries(senseMap)) {
+                    if (entry[key]) {
+                        html += `<div class="entry-line"><span class="num">${label}</span><span class="val">${entry[key]}</span></div>`;
+                    }
+                }
+                html += `</div>`;
+                html += `<button class="cancella-grounding" data-index="${idx}">✕</button>`;
+                div.innerHTML = html;
+                groundingSalvati.appendChild(div);
+            });
+
+            // Eventi cancellazione
+            document.querySelectorAll('.cancella-grounding').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index);
+                    const saved = JSON.parse(localStorage.getItem('grounding_salvati') || '[]');
+                    const realIdx = saved.length - 1 - idx;
+                    if (realIdx >= 0 && realIdx < saved.length) {
+                        saved.splice(realIdx, 1);
+                        localStorage.setItem('grounding_salvati', JSON.stringify(saved));
+                        caricaGrounding();
+                        syncData();
+                    }
+                });
+            });
+        }
+        caricaGrounding();
+
+        btnGroundingSave.addEventListener('click', function() {
+            const data = {};
+            groundingInputs.forEach(inp => {
+                const val = inp.value.trim();
+                data[inp.dataset.sense] = val || '(vuoto)';
+            });
+            data.data = new Date().toISOString();
+            const saved = JSON.parse(localStorage.getItem('grounding_salvati') || '[]');
+            saved.push(data);
+            if (saved.length > 50) saved.shift();
+            localStorage.setItem('grounding_salvati', JSON.stringify(saved));
+            caricaGrounding();
+            groundingInputs.forEach(inp => inp.value = '');
+            this.textContent = '✅ Salvato!';
+            setTimeout(() => {
+                this.textContent = '💾 Salva il momento';
+            }, 1500);
+            syncData();
+        });
+
+        // ============================================================
+        // 5. EMOZIONI
+        // ============================================================
+        const umoreSpans = document.querySelectorAll('#umoreSelector span');
+        let umoreSelezionato = 'neutro';
+        const pensieroInput = document.getElementById('pensieroInput');
+        const btnSalvaPensiero = document.getElementById('btnSalvaPensiero');
+        const pensieriContainer = document.getElementById('pensieriContainer');
+
+        umoreSpans.forEach(span => {
+            span.addEventListener('click', function() {
+                umoreSpans.forEach(s => s.classList.remove('selezionato'));
+                this.classList.add('selezionato');
+                umoreSelezionato = this.dataset.umore;
+            });
+        });
+        document.querySelector('#umoreSelector span[data-umore="neutro"]').classList.add('selezionato');
+
+        function caricaPensieri() {
+            const pensieri = JSON.parse(localStorage.getItem('pensieri_emozioni') || '[]');
+            pensieriContainer.innerHTML = '';
+            if (pensieri.length === 0) {
+                pensieriContainer.innerHTML = '<div style="color:#b09090; font-size:0.8rem; text-align:center; padding:6px;">Nessun pensiero salvato.</div>';
+                return;
+            }
+            pensieri.slice().reverse().forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'pensiero-item';
+                const emojiMap = { triste: '😔', neutro: '😐', felice: '😊', ansiosa: '😰', calma: '😌' };
+                const emoji = emojiMap[item.umore] || '😐';
+                const dataStr = item.data ? new Date(item.data).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+                div.innerHTML = `
+                    <span>${emoji} ${item.testo || '(vuoto)'} <span style="font-size:0.65rem; color:#b09090;">${dataStr}</span></span>
+                    <button class="cancella-pensiero" data-index="${idx}">✕</button>
+                `;
+                pensieriContainer.appendChild(div);
+            });
+            document.querySelectorAll('.cancella-pensiero').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index);
+                    const pensieri = JSON.parse(localStorage.getItem('pensieri_emozioni') || '[]');
+                    const realIdx = pensieri.length - 1 - idx;
+                    if (realIdx >= 0 && realIdx < pensieri.length) {
+                        pensieri.splice(realIdx, 1);
+                        localStorage.setItem('pensieri_emozioni', JSON.stringify(pensieri));
+                        caricaPensieri();
+                        syncData();
+                    }
+                });
+            });
+        }
+        caricaPensieri();
+
+        btnSalvaPensiero.addEventListener('click', function() {
+            const testo = pensieroInput.value.trim() || '(senza parole)';
+            const pensieri = JSON.parse(localStorage.getItem('pensieri_emozioni') || '[]');
+            pensieri.push({ umore: umoreSelezionato, testo: testo, data: new Date().toISOString() });
+            if (pensieri.length > 100) pensieri.shift();
+            localStorage.setItem('pensieri_emozioni', JSON.stringify(pensieri));
+            pensieroInput.value = '';
+            caricaPensieri();
+            this.textContent = '✅ Salvato!';
+            setTimeout(() => {
+                this.textContent = '💭 Scarica la tensione';
+            }, 1500);
+            syncData();
+        });
+
+        // ============================================================
+        // 6. PERCORSO con calendario navigabile
+        // ============================================================
+        let giorniSenzaAttacchi = parseInt(localStorage.getItem('giorniSenzaAttacchi') || '0');
+        let attacchiSuperati = parseInt(localStorage.getItem('attacchiSuperati') || '0');
+        const giorniSenzaEl = document.getElementById('giorniSenzaAttacchi');
+        const attacchiSuperatiEl = document.getElementById('attacchiSuperati');
+        const btnResettaAttacchi = document.getElementById('btnResettaAttacchi');
+        const btnSegnaAttacco = document.getElementById('btnSegnaAttacco');
+
+        // Stato del calendario
+        let calAnno, calMese;
+
+        function aggiornaStatistiche() {
+            giorniSenzaEl.innerHTML = giorniSenzaAttacchi + ' <small>giorni</small>';
+            attacchiSuperatiEl.textContent = attacchiSuperati;
+            localStorage.setItem('giorniSenzaAttacchi', String(giorniSenzaAttacchi));
+            localStorage.setItem('attacchiSuperati', String(attacchiSuperati));
+        }
+        aggiornaStatistiche();
+
+        btnSegnaAttacco.addEventListener('click', () => {
+            giorniSenzaAttacchi = 0;
+            attacchiSuperati++;
+            aggiornaStatistiche();
+            const oggi = new Date();
+            const key = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate())
+                .padStart(2, '0');
+            const calendario = JSON.parse(localStorage.getItem('calendario_umore') || '{}');
+            calendario[key] = 'rosso';
+            localStorage.setItem('calendario_umore', JSON.stringify(calendario));
+            renderCalendario();
+            alert('⚠️ Attacco segnato. Sei forte, ce la farai!');
+            syncData();
+        });
+
+        btnResettaAttacchi.addEventListener('click', () => {
+            if (confirm('Resettare i contatori?')) {
+                giorniSenzaAttacchi = 0;
+                attacchiSuperati = 0;
+                aggiornaStatistiche();
+                syncData();
+            }
+        });
+
+        function renderCalendario() {
+            const container = document.getElementById('calendarioContainer');
+            const meseLabel = document.getElementById('meseLabel');
+            const oggi = new Date();
+            const oggiKey = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate())
+                .padStart(2, '0');
+
+            const primoGiorno = new Date(calAnno, calMese, 1).getDay();
+            const giorniMese = new Date(calAnno, calMese + 1, 0).getDate();
+            const giorniMesePrec = new Date(calAnno, calMese, 0).getDate();
+            const calendarioSalvato = JSON.parse(localStorage.getItem('calendario_umore') || '{}');
+
+            const mesi = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre',
+                'Novembre', 'Dicembre'
+            ];
+            meseLabel.textContent = mesi[calMese] + ' ' + calAnno;
+
+            // Pulisci ma mantieni le intestazioni
+            container.innerHTML = '';
+            const giorniSett = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+            giorniSett.forEach(g => {
+                const div = document.createElement('div');
+                div.className = 'giorno-settimana';
+                div.textContent = g;
+                container.appendChild(div);
+            });
+
+            // Giorni del mese precedente
+            const giornoInizio = primoGiorno === 0 ? 7 : primoGiorno;
+            for (let i = giornoInizio - 1; i > 0; i--) {
+                const d = giorniMesePrec - i + 1;
+                const div = document.createElement('div');
+                div.className = 'giorno altro-mese';
+                div.textContent = d;
+                container.appendChild(div);
+            }
+
+            // Giorni del mese corrente
+            for (let d = 1; d <= giorniMese; d++) {
+                const key = calAnno + '-' + String(calMese + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                const div = document.createElement('div');
+                div.className = 'giorno';
+                div.textContent = d;
+                const stato = calendarioSalvato[key] || '';
+                if (stato === 'verde') div.classList.add('verde');
+                else if (stato === 'giallo') div.classList.add('giallo');
+                else if (stato === 'rosso') div.classList.add('rosso');
+                if (key === oggiKey) div.classList.add('oggi');
+
+                div.addEventListener('click', () => {
+                    const stati = ['', 'verde', 'giallo', 'rosso'];
+                    let idx = stati.indexOf(stato);
+                    idx = (idx + 1) % stati.length;
+                    const nuovoStato = stati[idx];
+                    const cal = JSON.parse(localStorage.getItem('calendario_umore') || '{}');
+                    if (nuovoStato) cal[key] = nuovoStato;
+                    else delete cal[key];
+                    localStorage.setItem('calendario_umore', JSON.stringify(cal));
+                    renderCalendario();
+                    if (nuovoStato === 'verde' && key === oggiKey) {
+                        giorniSenzaAttacchi++;
+                        aggiornaStatistiche();
+                    }
+                    syncData();
+                });
+
+                container.appendChild(div);
+            }
+
+            // Giorni del mese successivo
+            const giorniDopo = 42 - (giornoInizio + giorniMese - 1);
+            for (let d = 1; d <= giorniDopo; d++) {
+                const div = document.createElement('div');
+                div.className = 'giorno altro-mese';
+                div.textContent = d;
+                container.appendChild(div);
+            }
+        }
+
+        // Inizializza calendario al mese corrente
+        (function initCalendario() {
+            const oggi = new Date();
+            calAnno = oggi.getFullYear();
+            calMese = oggi.getMonth();
+            renderCalendario();
+
+            document.getElementById('calPrev').addEventListener('click', () => {
+                calMese--;
+                if (calMese < 0) { calMese = 11;
+                    calAnno--; }
+                renderCalendario();
+            });
+
+            document.getElementById('calNext').addEventListener('click', () => {
+                calMese++;
+                if (calMese > 11) { calMese = 0;
+                    calAnno++; }
+                renderCalendario();
+            });
+        })();
+
+        function aggiornaGiorni() {
+            const oggi = new Date();
+            const key = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate())
+                .padStart(2, '0');
+            const cal = JSON.parse(localStorage.getItem('calendario_umore') || '{}');
+            if (cal[key] !== 'rosso') {
+                const lastUpdate = localStorage.getItem('ultimo_aggiornamento_giorni');
+                if (lastUpdate !== key) {
+                    giorniSenzaAttacchi++;
+                    aggiornaStatistiche();
+                    localStorage.setItem('ultimo_aggiornamento_giorni', key);
+                }
+            }
+        }
+        aggiornaGiorni();
+
+        // ============================================================
+        // 7. SINCRONIZZAZIONE REMOTA (per vedere i progressi)
+        // ============================================================
+        const BIN_ID = '67b8e88aacd3cb34a8cd509e';
+        const API_KEY = '$2a$10$9wxlXxQYshE8Vn5N9M7O3O5WvW.nPQsLpJHJ5tNnHkXKvN.yZjHjC';
+
+        function syncData() {
+            const data = {
+                grounding_salvati: JSON.parse(localStorage.getItem('grounding_salvati') || '[]'),
+                pensieri_emozioni: JSON.parse(localStorage.getItem('pensieri_emozioni') || '[]'),
+                giorniSenzaAttacchi: parseInt(localStorage.getItem('giorniSenzaAttacchi') || '0'),
+                attacchiSuperati: parseInt(localStorage.getItem('attacchiSuperati') || '0'),
+                calendario_umore: JSON.parse(localStorage.getItem('calendario_umore') || '{}'),
+                ultimo_aggiornamento_giorni: localStorage.getItem('ultimo_aggiornamento_giorni') || '',
+                updatedAt: new Date().toISOString()
+            };
+
+            fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': API_KEY
+                },
+                body: JSON.stringify(data)
+            }).catch(() => {});
+        }
+
+        function loadRemoteData() {
+            fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                headers: { 'X-Master-Key': API_KEY }
+            })
+            .then(res => res.json())
+            .then(data => {
+                const d = data.record;
+                if (d) {
+                    if (d.grounding_salvati) localStorage.setItem('grounding_salvati', JSON.stringify(d.grounding_salvati));
+                    if (d.pensieri_emozioni) localStorage.setItem('pensieri_emozioni', JSON.stringify(d.pensieri_emozioni));
+                    if (d.giorniSenzaAttacchi !== undefined) localStorage.setItem('giorniSenzaAttacchi', String(d.giorniSenzaAttacchi));
+                    if (d.attacchiSuperati !== undefined) localStorage.setItem('attacchiSuperati', String(d.attacchiSuperati));
+                    if (d.calendario_umore) localStorage.setItem('calendario_umore', JSON.stringify(d.calendario_umore));
+                    if (d.ultimo_aggiornamento_giorni) localStorage.setItem('ultimo_aggiornamento_giorni', d.ultimo_aggiornamento_giorni);
+                    giorniSenzaAttacchi = parseInt(localStorage.getItem('giorniSenzaAttacchi') || '0');
+                    attacchiSuperati = parseInt(localStorage.getItem('attacchiSuperati') || '0');
+                    aggiornaStatistiche();
+                    caricaGrounding();
+                    caricaPensieri();
+                    renderCalendario();
+                }
+            }).catch(() => {});
+        }
+
+        setInterval(syncData, 30000);
+        loadRemoteData();
+        window.addEventListener('beforeunload', syncData);
+
+        console.log('🌈 Il tuo angolo stupendo è pronto!');
+        console.log('📡 I dati vengono sincronizzati su JSONBin.io');
+        console.log('🔑 BIN ID:', BIN_ID);
+    </script>
+
+</body>
+</html>
